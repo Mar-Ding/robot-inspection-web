@@ -35,6 +35,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# archives
+*.tar.gz
+
+# openai config (project IDs, may contain API keys)
+/.openai/
+
 # typescript
 next-env.d.ts
 /dist/
