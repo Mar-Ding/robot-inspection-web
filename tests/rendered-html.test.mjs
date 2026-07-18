@@ -1,87 +1,16 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { access,readFile } from "node:fs/promises";
 import test from "node:test";
 
-const developmentPreviewMeta =
-  /<meta(?=[^>]*\bname=["']codex-preview["'])(?=[^>]*\bcontent=["']development["'])[^>]*>/i;
-const templateRoot = new URL("../", import.meta.url);
-const previewRoot = new URL("../app/_sites-preview/", import.meta.url);
+const root=new URL("../",import.meta.url);
+const read=(path)=>readFile(new URL(path,root),"utf8");
 
-async function render() {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
+test("build emits a Cloudflare-compatible server bundle",async()=>{await access(new URL("dist/server/index.js",root));await access(new URL("dist/client/og.png",root));const hosting=JSON.parse(await read(".openai/hosting.json"));assert.equal(hosting.d1,"DB")});
 
-  return worker.fetch(
-    new Request("http://localhost/", {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
-  );
-}
+test("dashboard uses aggregated data and a live timestamp",async()=>{const [page,client]=await Promise.all([read("app/page.tsx"),read("app/components/dashboard/DashboardClient.tsx")]);assert.match(page,/getDashboard/);assert.match(client,/setInterval/);assert.match(client,/在线机器人/);assert.match(client,/href="\/history"/);assert.doesNotMatch(client,/2026-07-17 14:38:26/)});
 
-test("server-renders the starter loading skeleton", async () => {
-  const response = await render();
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+test("inspection history includes filters, empty state and details",async()=>{const client=await read("app/components/history/HistoryClient.tsx");assert.match(client,/type="date"/);assert.match(client,/全部机器人/);assert.match(client,/没有符合条件的巡检记录/);assert.match(client,/路线轨迹/);assert.match(client,/执行摘要/)});
 
-  const html = await response.text();
-  assert.match(html, developmentPreviewMeta);
-  assert.match(html, /<title>Your site is taking shape<\/title>/i);
-  assert.match(html, /Codex is working/);
-  assert.match(html, /Your site is taking shape/);
-  assert.match(html, /Codex is building the first version/);
-  assert.match(html, /react-loading-skeleton/);
-  assert.match(html, /role="status"/);
-});
+test("authorization is enforced on pages and APIs",async()=>{const [usersPage,userApi,auth]=await Promise.all([read("app/users/page.tsx"),read("app/api/users/[id]/route.ts"),read("lib/auth.ts")]);assert.match(usersPage,/requireRole\("\/users",\["admin"\]\)/);assert.match(userApi,/getApiUser\(\["admin"\]\)/);assert.match(userApi,/INVALID_ROLE/);assert.match(auth,/return null/)});
 
-test("keeps the loading skeleton scoped and disposable", async () => {
-  const [preview, css, page, layout, packageJson, files] = await Promise.all([
-    readFile(new URL("SkeletonPreview.tsx", previewRoot), "utf8"),
-    readFile(new URL("preview.css", previewRoot), "utf8"),
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readdir(previewRoot),
-  ]);
-
-  assert.deepEqual(files.sort(), ["SkeletonPreview.tsx", "preview.css"]);
-  assert.match(preview, /from "react-loading-skeleton"/);
-  assert.match(preview, /baseColor="#eceae7"/);
-  assert.match(preview, /highlightColor="#f9f8f6"/);
-  assert.match(preview, /duration=\{2\.8\}/);
-  assert.match(preview, /sites-skeleton-search-placeholder/);
-  assert.match(packageJson, /"react-loading-skeleton": "3\.5\.0"/);
-
-  const shellIndex = preview.indexOf('className="sites-skeleton-shell"');
-  const statusIndex = preview.indexOf('className="sites-skeleton-status"');
-  assert.ok(shellIndex >= 0 && statusIndex > shellIndex);
-  assert.match(css, /position:\s*fixed/);
-  assert.match(css, /inset:\s*0/);
-  assert.match(css, /opacity:\s*0\.52/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.doesNotMatch(css, /#020617|canvas|pets|progress/i);
-  assert.doesNotMatch(
-    preview,
-    /loading-spinner|status-mark|status-progress|canvas|cookie|random/i,
-  );
-
-  assert.match(page, /export const metadata:\s*Metadata/);
-  assert.match(page, /"codex-preview": "development"/);
-  assert.match(page, /<SkeletonPreview \/>/);
-  assert.match(layout, /title:\s*"Starter Project"/);
-  assert.doesNotMatch(layout, /codex-preview|_sites-preview|themeColor|\bViewport\b/);
-  assert.doesNotMatch(css, /(^|\s)(html|body)\s*\{/m);
-
-  await assert.rejects(
-    access(new URL("public/_sites-preview", templateRoot)),
-  );
-});
+test("database schema covers required business entities",async()=>{const schema=await read("db/schema.ts");for(const table of ["users","robots","inspectionRoutes","inspectionTasks","inspectionRecords","alerts","alertActions","auditLogs"])assert.match(schema,new RegExp(`export const ${table}=`))});
