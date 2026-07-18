@@ -1,0 +1,3 @@
+import { SiteHeader } from "../components/SiteHeader";import { RobotsClient } from "../components/robots/RobotsClient";import { robotDetails } from "../../data/mock/robots";import { requireAppUser,roleLabel } from "../../lib/auth";
+export const dynamic="force-dynamic";export const metadata={title:"机器人管理｜CampusGuard"};
+export default async function RobotsPage(){const user=await requireAppUser("/robots");return <main className="shell"><SiteHeader userName={user.name} role={roleLabel(user.role)}/><div className="content"><section className="page-head"><div><p className="eyebrow">设备资产</p><h1>机器人管理</h1><p>查看机器人状态、电量、位置、传感器和维护信息</p></div></section><RobotsClient robots={robotDetails}/></div></main>}
