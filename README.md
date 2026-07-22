@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # vinext-starter
 
 A clean full-stack starter running on
@@ -96,3 +97,7 @@ actions tied to the current ChatGPT user. Leave public content anonymous.
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+=======
+# robot-inspection-web
+机器人巡检系统网站代码
+>>>>>>> 356f0be3ec9aa93513b67e1ce5c69c936f60a01a

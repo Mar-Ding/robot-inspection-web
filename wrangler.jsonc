@@ -1,0 +1,8 @@
+{
+  "name": "robot-inspection-web",
+  "account_id": "1403161c1b7e55e95184d6888e9aedb2",
+  "vars": {
+    "CAMPUSGUARD_PUBLIC_DEMO": "true"
+  },
+  "compatibility_date": "2026-05-22",
+}

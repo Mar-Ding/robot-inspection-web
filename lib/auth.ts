@@ -16,6 +16,7 @@ function roleFor(email:string):UserRole{
 export async function getAppUser():Promise<AppUser|null>{
  const chatGPTUser=await getChatGPTUser();
  if(chatGPTUser)return {id:chatGPTUser.email,name:chatGPTUser.displayName,email:chatGPTUser.email,role:roleFor(chatGPTUser.email),status:"active",lastLoginAt:new Date().toISOString()};
+ if(process.env.CAMPUSGUARD_PUBLIC_DEMO === "true")return {id:"demo-viewer",name:"公开演示用户",email:"demo@campusguard.local",role:"viewer",status:"active",lastLoginAt:new Date().toISOString()};
  if(process.env.NODE_ENV!=="production")return {id:"demo-admin",name:"演示管理员",email:"admin@campusguard.local",role:"admin",status:"active",lastLoginAt:new Date().toISOString()};
  return null;
 }
