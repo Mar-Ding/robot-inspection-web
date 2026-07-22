@@ -1,0 +1,8 @@
+import type { InspectionRecord } from "../../types/history";
+
+export const inspectionHistory: InspectionRecord[] = [
+  { id:"INS-20260718-007", taskName:"南湖校区午间安全巡检", robotId:"R-001", robotName:"哨兵-01", routeName:"操场—南湖食堂线", startedAt:"2026-07-18 12:10:00", finishedAt:"2026-07-18 12:52:00", distanceKm:3.8, durationMinutes:42, completionRate:100, status:"warning", alerts:[{ id:"ALT-108", level:"P3", title:"食堂东门人员聚集", location:"南湖食堂·东门", handled:true }], routePoints:["充电中心","主操场南侧","南湖食堂东门","学生公寓 8 栋","充电中心"], summary:"路线完整执行，发现 1 条一般告警，已由值班员现场确认并关闭。" },
+  { id:"INS-20260718-006", taskName:"图书馆消防通道巡检", robotId:"R-002", robotName:"哨兵-02", routeName:"图书馆环线", startedAt:"2026-07-18 10:20:00", finishedAt:"2026-07-18 10:56:00", distanceKm:2.4, durationMinutes:36, completionRate:100, status:"warning", alerts:[{ id:"ALT-107", level:"P0", title:"三层东区异常高温", location:"图书馆·三层东区", handled:false }], routePoints:["图书馆南门","一层大厅","三层东区","消防通道 B","图书馆南门"], summary:"完成全部巡检点，高温告警已升级至 P0，等待安保与消防人员联合处置。" },
+  { id:"INS-20260718-005", taskName:"东校门早高峰巡检", robotId:"R-004", robotName:"哨兵-04", routeName:"东校门外围线", startedAt:"2026-07-18 07:20:00", finishedAt:"2026-07-18 07:38:00", distanceKm:1.1, durationMinutes:18, completionRate:62, status:"cancelled", alerts:[], routePoints:["东校门岗亭","访客通道","停车区入口"], summary:"机器人通信中断，任务自动终止；剩余点位已转交人工巡检。" },
+  { id:"INS-20260717-012", taskName:"实验楼夜间巡检", robotId:"R-003", robotName:"哨兵-03", routeName:"实验楼 A/B 区线", startedAt:"2026-07-17 21:00:00", finishedAt:"2026-07-17 22:08:00", distanceKm:5.2, durationMinutes:68, completionRate:100, status:"completed", alerts:[], routePoints:["实验楼 A 区","危险品库外侧","实验楼 B 区","设备平台","充电中心"], summary:"全程运行正常，未发现安全隐患。" },
+];

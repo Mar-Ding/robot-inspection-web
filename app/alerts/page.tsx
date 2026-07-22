@@ -1,0 +1,3 @@
+import { SiteHeader } from "../components/SiteHeader";import { AlertsClient } from "../components/alerts/AlertsClient";import { alertDetails } from "../../data/mock/alerts";import { requireAppUser,roleLabel } from "../../lib/auth";
+export const dynamic="force-dynamic";export const metadata={title:"告警中心｜CampusGuard"};
+export default async function AlertsPage(){const user=await requireAppUser("/alerts");return <main className="shell"><SiteHeader userName={user.name} role={roleLabel(user.role)}/><div className="content"><section className="page-head"><div><p className="eyebrow">安全事件</p><h1>告警中心</h1><p>按等级与状态筛选告警，查看现场信息并推进处置流程</p></div></section><AlertsClient initialAlerts={alertDetails} canWrite={user.role!=="viewer"}/></div></main>}

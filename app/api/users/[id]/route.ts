@@ -1,0 +1,6 @@
+import { apiError,apiSuccess } from "../../../../lib/api";
+import { updateUser } from "../../../../lib/data-service";
+import { getApiUser } from "../../../../lib/auth";
+import type { UserRole,UserStatus } from "../../../../types/user";
+const roles=new Set<UserRole>(["admin","operator","viewer"]),statuses=new Set<UserStatus>(["active","disabled"]);
+export async function PATCH(request:Request,{params}:{params:Promise<{id:string}>}){const actor=await getApiUser(["admin"]);if(!actor)return apiError("FORBIDDEN","需要管理员权限",403);let body:unknown;try{body=await request.json()}catch{return apiError("INVALID_JSON","请求内容不是有效 JSON")};if(!body||typeof body!=="object")return apiError("INVALID_INPUT","请求内容不能为空");const value=body as {role?:UserRole;status?:UserStatus};if(value.role&&!roles.has(value.role))return apiError("INVALID_ROLE","角色值无效");if(value.status&&!statuses.has(value.status))return apiError("INVALID_STATUS","状态值无效");if(!value.role&&!value.status)return apiError("NO_CHANGES","至少提供一个需要修改的字段");try{const {id}=await params;const user=await updateUser(id,value,actor.email);return user?apiSuccess(user):apiError("NOT_FOUND","未找到用户",404)}catch{return apiError("DATABASE_ERROR","数据暂时无法保存，请稍后重试",503)}}
